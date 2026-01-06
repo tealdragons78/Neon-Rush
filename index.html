@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Rush - Rhythm Platformer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        <div id="ui-overlay">
+            <div id="menu-screen" class="screen active">
+                <h1 class="neon-title" data-text="NEON RUSH">NEON RUSH</h1>
+                <div class="menu-buttons">
+                    <button class="neon-button" onclick="game.showLevelSelect()">PLAY</button>
+                    <button class="neon-button" onclick="game.showCustomLevels()">CUSTOM LEVELS</button>
+                    <button class="neon-button" onclick="game.showSkins()">SKINS</button>
+                    <button class="neon-button" onclick="game.showEditor()">EDITOR</button>
+                    <button class="neon-button" onclick="game.showLevelManager()">MANAGE LEVELS</button>
+                </div>
+                <div class="stats">
+                    <p>Stars: <span id="total-stars">0</span>/30</p>
+                    <p>Coins: <span id="total-coins">0</span></p>
+                </div>
+            </div>
+            
+            <div id="level-select" class="screen">
+                <h2 class="neon-title">SELECT LEVEL</h2>
+                <div id="level-grid" class="level-grid"></div>
+                <button class="neon-button back-btn" onclick="game.showMenu()">BACK</button>
+            </div>
+            
+            <div id="skins-screen" class="screen">
+                <h2 class="neon-title">SKINS</h2>
+                <div id="skins-grid" class="skins-grid"></div>
+                <button class="neon-button back-btn" onclick="game.showMenu()">BACK</button>
+            </div>
+            
+            <div id="death-screen" class="screen overlay">
+                <div class="death-menu">
+                    <h2 class="death-title">WASTED</h2>
+                    <p class="death-message">Try again!</p>
+                    <div class="death-stats">
+                        <p>Attempt: <span id="death-attempt">1</span></p>
+                        <p>Progress: <span id="death-progress">0</span>%</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="editor-screen" class="screen">
+                <h2 class="neon-title">LEVEL EDITOR</h2>
+                <div class="editor-container">
+                    <div class="editor-toolbar">
+                        <button class="tool-btn active" onclick="game.editor.setTool('spike', event)">Spike</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('block', event)">Block</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('platform', event)">Platform</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('wheel', event)">Wheel</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('ceiling-spike', event)">Ceiling</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('coin', event)">Coin</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('jumppad', event)">Jump Pad</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('portal-gravity', event)">Gravity</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('portal-stop-gravity', event)">Stop Gravity</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('portal-ufo', event)">UFO</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('portal-stop-ufo', event)">Stop UFO</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('portal-ball', event)">Ball</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('portal-stop-ball', event)">Stop Ball</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('portal-ship', event)">Ship</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('portal-wave', event)">Wave</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('text', event)">Text</button>
+                        <button class="tool-btn" onclick="game.editor.setTool('erase', event)">Erase</button>
+                    </div>
+                    <div class="editor-canvas-wrapper">
+                        <canvas id="editorCanvas"></canvas>
+                    </div>
+                    <div class="editor-controls">
+                        <div class="speed-control">
+                            <label for="speed-slider">Level Speed: <span id="speed-value">7</span></label>
+                            <input type="range" id="speed-slider" min="3" max="15" value="7" step="0.5" 
+                                   oninput="game.editor.updateSpeed(this.value)">
+                        </div>
+                        <button class="neon-button" onclick="game.editor.testLevel()">TEST</button>
+                        <button class="neon-button" onclick="game.editor.saveLevel()">SAVE</button>
+                        <button class="neon-button" onclick="game.editor.loadLevel()">LOAD</button>
+                        <button class="neon-button" onclick="game.editor.publishLevel()">PUBLISH</button>
+                        <button class="neon-button" onclick="game.editor.saveOfficialLevel()" id="save-official-btn" style="display:none;">SAVE OFFICIAL</button>
+                        <button class="neon-button" onclick="game.editor.clear()">CLEAR</button>
+                        <button class="neon-button back-btn" onclick="game.showMenu()" id="editor-menu-btn">MENU</button>
+                        <button class="neon-button back-btn" onclick="game.backToLevelManager()" id="editor-manager-btn" style="display:none;">← BACK TO MANAGER</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="custom-levels-screen" class="screen">
+                                <div class="custom-levels-container">
+                    <div id="published-levels-grid" class="published-levels-grid"></div>
+                    <p id="no-levels-message" style="color: #00ffff; font-size: 1.2em; display: none;">No published levels yet. Create one in the editor!</p>
+                </div>
+                <button class="neon-button back-btn" onclick="game.showMenu()">BACK</button>
+            </div>
+            
+            <div id="level-manager-screen" class="screen">
+                <h2 class="neon-title">MANAGE OFFICIAL LEVELS</h2>
+                <div class="level-manager-container">
+                    <div id="manager-level-grid" class="level-grid"></div>
+                </div>
+                <div style="text-align: center; margin: 20px 0;">
+                    <button class="neon-button" onclick="game.exportModifiedLevels()">📥 EXPORT MODIFIED LEVELS</button>
+                    <button class="neon-button" onclick="game.importModifiedLevels()">📤 IMPORT LEVELS FILE</button>
+                </div>
+                <button class="neon-button back-btn" onclick="game.showMenu()">BACK</button>
+            </div>
+
+            
+            <div id="game-ui" class="screen">
+                <div class="top-bar">
+                    <button class="icon-btn" onclick="game.pauseGame()">⏸</button>
+                    <div class="level-info">
+                        <span id="current-level">Level 1</span>
+                        <span id="attempt-count">Attempt: 1</span>
+                    </div>
+                    <div class="progress-bar" id="progress-bar"></div>
+                        <div id="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="pause-screen" class="screen overlay">
+                <div class="pause-menu">
+                    <h2>PAUSED</h2>
+                    <button class="neon-button" onclick="game.resumeGame()">RESUME</button>
+                    <button class="neon-button" onclick="game.restartLevel()">RESTART</button>
+                    <button class="neon-button" onclick="game.showMenu()">MENU</button>
+                </div>
+            </div>
+            
+            <div id="complete-screen" class="screen overlay">
+                <div class="complete-menu">
+                    <h2 class="neon-title">LEVEL COMPLETE!</h2>
+                    <div class="stars-display" id="stars-earned"></div>
+                    <p>Coins: <span id="coins-earned">0</span></p>
+                    <p>Attempts: <span id="final-attempts">0</span></p>
+                    <div class="complete-buttons">
+                        <button class="neon-button" onclick="game.nextLevel()">NEXT</button>
+                        <button class="neon-button" onclick="game.restartLevel()">RETRY</button>
+                        <button class="neon-button" onclick="game.showMenu()">MENU</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add custom-levels.js here if you've exported modified levels -->
+    <!-- <script src="custom-levels.js"></script> -->
+    <script src="game.js"></script>
+</body>
+</html>
